@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CoreBench — Интерактивная лаборатория GPU</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="img/logo.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Dynamic Ambient Radial Blobs & Dot Grid -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-blob ambient-blob--a"></div>
+    <div class="ambient-blob ambient-blob--b"></div>
+  </div>
+  <div class="dot-grid" aria-hidden="true"></div>
+
+  <!-- Sticky Glass Navbar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="#top" class="brand" aria-label="CoreBench — на главную">
+        <span class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+            <rect x="9.5" y="9.5" width="5" height="5" rx="0.8" fill="currentColor"></rect>
+            <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"></path>
+          </svg>
+        </span>
+        <span>CoreBench</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Основная навигация">
+        <a href="#catalog" class="nav-link" data-nav="catalog">Каталог</a>
+        <a href="#versus" class="nav-link" data-nav="versus">Сравнение 1v1</a>
+        <a href="#fps" class="nav-link" data-nav="fps">Симулятор FPS</a>
+        <a href="#psu" class="nav-link" data-nav="psu">Калькулятор БП</a>
+      </nav>
+
+      <div style="display:flex; align-items:center; gap:10px;">
+        <a href="#versus" class="pair-pill" id="navPairPill" title="Перейти к сравнению пары">
+          <span class="vendor-dot" id="navDotA"></span>
+          <span class="pair-pill-name" id="navNameA">RTX 5070</span>
+          <span class="pair-pill-vs">vs</span>
+          <span class="vendor-dot" id="navDotB"></span>
+          <span class="pair-pill-name" id="navNameB">RX 9070 XT</span>
+        </a>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Открыть меню" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Dropdown Navigation -->
+  <nav class="mobile-nav" id="mobileNav" aria-label="Мобильная навигация">
+    <a href="#catalog" class="nav-link" data-nav="catalog">Каталог видеокарт</a>
+    <a href="#versus" class="nav-link" data-nav="versus">Сравнение 1 на 1</a>
+    <a href="#fps" class="nav-link" data-nav="fps">Симулятор FPS</a>
+    <a href="#psu" class="nav-link" data-nav="psu">Калькулятор БП</a>
+  </nav>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="eyebrow-pulse"></span>
+            <span>Интерактивная лаборатория GPU</span>
+          </div>
+          <h1 class="hero-title">Выбирайте железо по цифрам, а не по хайпу</h1>
+          <p class="hero-subtitle">
+            Сравнивайте популярные видеокарты 1 на 1, оценивайте ориентировочный FPS с учётом разрешения и апскейлинга и рассчитывайте оптимальный блок питания.
+          </p>
+          <div class="hero-actions">
+            <a href="#versus" class="btn btn-primary">
+              <span>Сравнить пару</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14M13 5l7 7-7 7"></path>
+              </svg>
+            </a>
+            <a href="#catalog" class="btn btn-secondary">Открыть каталог</a>
+          </div>
+          <div class="hero-meta">
+            <div><strong>10</strong> моделей GPU</div>
+            <div><strong>6</strong> популярных игр</div>
+            <div><strong>5</strong> осей анализа</div>
+          </div>
+        </div>
+
+        <!-- Live Interactive Matchup Preview Card -->
+        <div class="matchup-card" id="heroMatchup">
+          <div class="matchup-top">
+            <span class="matchup-label">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+              </svg>
+              Активная дуэль
+            </span>
+            <button class="btn btn-secondary btn-sm" id="heroShuffleBtn" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 3 21 3 21 8"></polyline>
+                <line x1="4" y1="20" x2="21" y2="3"></line>
+                <polyline points="21 16 21 21 16 21"></polyline>
+                <line x1="15" y1="15" x2="21" y2="21"></line>
+                <line x1="4" y1="4" x2="9" y2="9"></line>
+              </svg>
+              Случайная дуэль
+            </button>
+          </div>
+
+          <div class="matchup-sides">
+            <div class="matchup-side matchup-side--a">
+              <div>
+                <div class="slot-badge">
+                  <span class="vendor-dot" id="heroDotA"></span>
+                  <span>Слот A</span>
+                </div>
+                <div class="matchup-gpu-name" id="heroNameA"></div>
+                <div class="matchup-gpu-arch" id="heroArchA"></div>
+              </div>
+              <div class="matchup-tags" id="heroTagsA"></div>
+            </div>
+
+            <div class="matchup-vs-circle">VS</div>
+
+            <div class="matchup-side matchup-side--b">
+              <div>
+                <div class="slot-badge">
+                  <span>Слот B</span>
+                  <span class="vendor-dot" id="heroDotB"></span>
+                </div>
+                <div class="matchup-gpu-name" id="heroNameB"></div>
+                <div class="matchup-gpu-arch" id="heroArchB"></div>
+              </div>
+              <div class="matchup-tags" id="heroTagsB"></div>
+            </div>
+          </div>
+
+          <div class="dominance-box">
+            <div class="dominance-header">
+              <span style="color: var(--text-secondary);">Индекс растеризации</span>
+              <span class="dominance-verdict" id="heroDomVerdict"></span>
+            </div>
+            <div class="dominance-track">
+              <div class="dominance-fill dominance-fill--a" id="heroDomBarA" style="width: 50%;"></div>
+              <div class="dominance-fill dominance-fill--b" id="heroDomBarB" style="width: 50%;"></div>
+            </div>
+            <div class="dominance-scores">
+              <span id="heroScoreA"></span>
+              <span id="heroScoreB"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: GPU Catalog -->
+    <section class="section" id="catalog">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Раздел 01</div>
+            <h2 class="section-title">Каталог видеокарт</h2>
+            <p class="section-subtitle">Фильтруйте модели по производителю, сортируйте по ключевым метрикам и отправляйте карты в слоты сравнения.</p>
+          </div>
+          <div class="mono" style="font-size: 13px; color: var(--text-muted);" id="catalogCount">Показано: 10 из 10</div>
+        </div>
+
+        <div class="catalog-toolbar">
+          <div class="search-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="searchInput" class="search-input" placeholder="Поиск модели или архитектуры..." autocomplete="off" />
+          </div>
+
+          <div class="filter-pills" id="vendorFilters" role="group" aria-label="Фильтр по производителю">
+            <button type="button" class="pill-btn active" data-vendor="all">Все</button>
+            <button type="button" class="pill-btn" data-vendor="NVIDIA">
+              <span class="vendor-dot" style="background: var(--nvidia);"></span>NVIDIA
+            </button>
+            <button type="button" class="pill-btn" data-vendor="AMD">
+              <span class="vendor-dot" style="background: var(--amd);"></span>AMD
+            </button>
+            <button type="button" class="pill-btn" data-vendor="Intel Arc">
+              <span class="vendor-dot" style="background: var(--intel);"></span>Intel Arc
+            </button>
+          </div>
+
+          <select id="sortSelect" class="select-styled" aria-label="Сортировка">
+            <option value="raster">Сначала мощнее</option>
+            <option value="vram">Больше VRAM</option>
+            <option value="value">Лучше цена / FPS</option>
+            <option value="tdp">Ниже потребление</option>
+            <option value="price">Сначала дешевле</option>
+          </select>
+        </div>
+
+        <div class="catalog-grid" id="catalogGrid"></div>
+      </div>
+    </section>
+
+    <!-- Section 2: 1v1 Comparison -->
+    <section class="section" id="versus">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Раздел 02</div>
+            <h2 class="section-title">Сравнение 1 на 1</h2>
+            <p class="section-subtitle">Прямое сопоставление архитектуры, производительности, запаса памяти, энергоэффективности и стоимости.</p>
+          </div>
+        </div>
+
+        <!-- Control Strip -->
+        <div class="card versus-controls">
+          <div class="slot-select-wrap slot-select-wrap--a">
+            <span class="slot-select-tag">A</span>
+            <span class="vendor-dot" id="vsDotA"></span>
+            <select id="selectSlotA" class="slot-select" aria-label="Выбор видеокарты для слота A"></select>
+          </div>
+
+          <button type="button" class="btn-icon" id="swapBtn" title="Поменять местами" aria-label="Поменять видеокарты местами">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="17 1 21 5 17 9"></polyline>
+              <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+              <polyline points="7 23 3 19 7 15"></polyline>
+              <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+            </svg>
+          </button>
+
+          <div class="slot-select-wrap slot-select-wrap--b">
+            <span class="slot-select-tag">B</span>
+            <span class="vendor-dot" id="vsDotB"></span>
+            <select id="selectSlotB" class="slot-select" aria-label="Выбор видеокарты для слота B"></select>
+          </div>
+
+          <button type="button" class="btn btn-secondary btn-sm" id="vsShuffleBtn" style="height: 44px; padding: 0 16px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 3 21 3 21 8"></polyline>
+              <line x1="4" y1="20" x2="21" y2="3"></line>
+              <polyline points="21 16 21 21 16 21"></polyline>
+              <line x1="15" y1="15" x2="21" y2="21"></line>
+              <line x1="4" y1="4" x2="9" y2="9"></line>
+            </svg>
+            Случайная пара
+          </button>
+        </div>
+
+        <!-- 4 Quick Delta KPI Tiles -->
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <!-- Radar Chart + Detailed Bars -->
+        <div class="versus-main">
+          <div class="card radar-card">
+            <div class="radar-title-row">
+              <h3 class="card-heading">Профиль возможностей</h3>
+              <span class="radar-hint">Наведите на ось или точку</span>
+            </div>
+            <div class="radar-wrap">
+              <svg id="radarSvg" class="radar-svg" viewBox="0 0 420 380" role="img" aria-label="Радарная диаграмма сравнения видеокарт"></svg>
+              <div class="radar-tooltip" id="radarTooltip"></div>
+            </div>
+            <div class="radar-legend" id="radarLegend"></div>
+          </div>
+
+          <div class="card bars-card">
+            <h3 class="card-heading">Детальные показатели</h3>
+            <div class="h2h-list" id="h2hList"></div>
+          </div>
+        </div>
+
+        <!-- Smart Automatic Verdict -->
+        <div class="card verdict-box" id="verdictBox">
+          <div class="verdict-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="verdict-title" id="verdictTitle">Автоматический вердикт</div>
+            <p class="verdict-text" id="verdictText"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: FPS Simulator -->
+    <section class="section" id="fps">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Раздел 03</div>
+            <h2 class="section-title">Интерактивный симулятор FPS</h2>
+            <p class="section-subtitle">Модельная оценка частоты кадров для выбранной пары с учётом разрешения, пресета, апскейлинга, RT и генерации кадров.</p>
+          </div>
+        </div>
+
+        <div class="card fps-toolbar">
+          <div class="control-group">
+            <span class="control-label">Разрешение</span>
+            <div class="segmented" id="resControls">
+              <button type="button" class="seg-btn" data-res="1080p">1080p FHD</button>
+              <button type="button" class="seg-btn active" data-res="1440p">1440p QHD</button>
+              <button type="button" class="seg-btn" data-res="4k">4K UHD</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Пресет графики</span>
+            <div class="segmented" id="presetControls">
+              <button type="button" class="seg-btn" data-preset="medium">Средние</button>
+              <button type="button" class="seg-btn" data-preset="high">Высокие</button>
+              <button type="button" class="seg-btn active" data-preset="ultra">Ультра</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Апскейлинг (DLSS / FSR / XeSS)</span>
+            <div class="segmented" id="upscaleControls">
+              <button type="button" class="seg-btn active" data-upscale="off">Выкл</button>
+              <button type="button" class="seg-btn" data-upscale="quality">Качество</button>
+              <button type="button" class="seg-btn" data-upscale="performance">Произв.</button>
+            </div>
+          </div>
+
+          <div class="toggles-wrap">
+            <label class="toggle-label">
+              <input type="checkbox" class="toggle-input" id="rtToggle" />
+              <span class="toggle-switch"></span>
+              <span>Ray Tracing</span>
+            </label>
+            <label class="toggle-label">
+              <input type="checkbox" class="toggle-input" id="fgToggle" />
+              <span class="toggle-switch"></span>
+              <span>Frame Gen</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="fps-summary" id="fpsSummary"></div>
+        <div class="fps-grid" id="fpsGrid"></div>
+      </div>
+    </section>
+
+    <!-- Section 4: PSU Calculator & Balance -->
+    <section class="section" id="psu">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <div class="section-kicker">Раздел 04</div>
+            <h2 class="section-title">Калькулятор блока питания и баланса</h2>
+            <p class="section-subtitle">Рассчитайте пиковое энергопотребление системы, рекомендуемый номинал БП и проверьте гармоничность связки CPU + GPU.</p>
+          </div>
+        </div>
+
+        <div class="psu-grid">
+          <!-- Controls -->
+          <div class="card psu-controls">
+            <div class="control-group">
+              <span class="control-label">Видеокарта</span>
+              <div class="psu-gpu-row">
+                <select id="psuGpuSelect" class="select-styled" aria-label="Видеокарта для расчёта БП"></select>
+                <button type="button" class="btn btn-secondary btn-sm" id="psuTakeA">Взять A</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="psuTakeB">Взять B</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">Класс процессора</span>
+              <div class="cpu-pills" id="cpuControls">
+                <button type="button" class="choice-card" data-cpu="budget">
+                  <div class="choice-card-title">Бюджетный</div>
+                  <div class="choice-card-sub">~65 Вт · i3 / Ryzen 5 5600</div>
+                </button>
+                <button type="button" class="choice-card active" data-cpu="mid">
+                  <div class="choice-card-title">Средний</div>
+                  <div class="choice-card-sub">~105 Вт · i5 / Ryzen 5 7600</div>
+                </button>
+                <button type="button" class="choice-card" data-cpu="high">
+                  <div class="choice-card-title">Предтоповый</div>
+                  <div class="choice-card-sub">~145 Вт · i7 / Ryzen 7 X3D</div>
+                </button>
+                <button type="button" class="choice-card" data-cpu="flagship">
+                  <div class="choice-card-title">Флагман</div>
+                  <div class="choice-card-sub">~220 Вт · i9 / Ryzen 9</div>
+                </button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">Охлаждение процессора</span>
+              <div class="cooling-row" id="coolingControls">
+                <button type="button" class="choice-card active" data-cooling="air">
+                  <div class="choice-card-title">Воздушный кулер</div>
+                  <div class="choice-card-sub">~10 Вт</div>
+                </button>
+                <button type="button" class="choice-card" data-cooling="aio">
+                  <div class="choice-card-title">СЖО 240/360</div>
+                  <div class="choice-card-sub">~25 Вт</div>
+                </button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="slider-head">
+                <span class="control-label">Накопители и вентиляторы</span>
+                <span class="slider-val" id="drivesLabel">2 группы (~24 Вт)</span>
+              </div>
+              <input type="range" id="drivesSlider" class="range-slider" min="1" max="6" value="2" step="1" />
+            </div>
+
+            <div>
+              <label class="toggle-label" style="width:100%; justify-content:space-between;">
+                <span>Запас под разгон (+15%)</span>
+                <span style="display:inline-flex; align-items:center;">
+                  <input type="checkbox" class="toggle-input" id="ocToggle" />
+                  <span class="toggle-switch"></span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Output Dashboard -->
+          <div class="card psu-output">
+            <div class="gauge-wrap">
+              <svg class="gauge-svg" viewBox="0 0 260 148" role="img" aria-label="Индикатор пиковой нагрузки БП">
+                <path d="M 24 130 A 106 106 0 0 1 236 130" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="18" stroke-linecap="round"></path>
+                <path id="gaugeArc" class="gauge-arc-fill" d="M 24 130 A 106 106 0 0 1 236 130" fill="none" stroke="#22c55e" stroke-width="18" stroke-linecap="round" stroke-dasharray="333.01" stroke-dashoffset="166"></path>
+              </svg>
+              <div class="gauge-center">
+                <div class="gauge-watts"><span id="peakWatts" style="font-size:inherit; color:var(--text-primary); margin:0;">0</span><span>Вт</span></div>
+                <div class="gauge-load" id="psuLoadText">Загрузка БП: 0%</div>
+              </div>
+            </div>
+
+            <div class="psu-rec-box">
+              <div>
+                <div class="psu-rec-label">Рекомендуемый БП</div>
+                <div class="psu-rec-value" id="recPsuValue">650 Вт</div>
+              </div>
+              <span class="cert-badge" id="recPsuCert">80+ Gold</span>
+            </div>
+
+            <div>
+              <div class="breakdown-bar">
+                <div class="breakdown-seg" id="bdGpu" style="width: 60%;"></div>
+                <div class="breakdown-seg" id="bdCpu" style="width: 25%; background: #38bdf8;"></div>
+                <div class="breakdown-seg" id="bdRest" style="width: 15%; background: #94a3b8;"></div>
+              </div>
+              <div class="breakdown-legend">
+                <span><span class="vendor-dot" id="bdGpuDot" style="margin-right:6px;"></span>GPU: <strong id="bdGpuW">0 Вт</strong></span>
+                <span><span class="vendor-dot" style="background:#38bdf8; margin-right:6px;"></span>CPU: <strong id="bdCpuW">0 Вт</strong></span>
+                <span><span class="vendor-dot" style="background:#94a3b8; margin-right:6px;"></span>Система: <strong id="bdRestW">0 Вт</strong></span>
+              </div>
+            </div>
+
+            <div class="balance-card">
+              <div class="balance-head">
+                <span class="vendor-dot" id="balanceDot"></span>
+                <span id="balanceTitle">Баланс связки CPU + GPU</span>
+              </div>
+              <p class="balance-text" id="balanceText"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a href="#top" class="brand" style="font-size:17px;">
+        <span class="brand-icon" style="width:30px; height:30px;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+            <rect x="9.5" y="9.5" width="5" height="5" rx="0.8" fill="currentColor"></rect>
+            <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"></path>
+          </svg>
+        </span>
+        <span>CoreBench</span>
+      </a>
+      <p class="disclaimer">
+        Все значения производительности, FPS, энергопотребления и цен являются ориентировочными модельными оценками и предназначены для наглядного сравнения.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
