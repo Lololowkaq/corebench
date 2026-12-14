@@ -18,3 +18,6 @@
 
 ## Ссылка на сайт
 [Открыть CoreBench на GitHub Pages](https://lololowkaq.github.io/corebench/)
+
+## Автор
+Смайл Динмуханбет, группа 2614
