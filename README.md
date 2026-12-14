@@ -11,7 +11,7 @@
 ## Скриншот
 > После публикации сайта сделай скриншот главной страницы, сохрани его как `img/screenshot.png` и загрузи в папку `img/`.
 
-![Скриншот CoreBench](img/screenshot.png)
+![Скриншот CoreBench](imgscreenshot.png)
 
 ## Использованные технологии
 - HTML5
